@@ -263,10 +263,7 @@ describe("_newFifo", function()
 	it("recreates the pipe, with a suffix for the listing pipe", function()
 		assert.are.equal("/tmp/t/rangelock.fifo", obj:_newFifo())
 		assert.are.equal("/tmp/t/rangelock-list.fifo", obj:_newFifo("-list"))
-		assert.are.equal(
-			'/bin/rm -f "/tmp/t/rangelock.fifo" && /usr/bin/mkfifo "/tmp/t/rangelock.fifo"',
-			h.executed[1]
-		)
+		assert.are.equal('/bin/rm -f "/tmp/t/rangelock.fifo" && /usr/bin/mkfifo "/tmp/t/rangelock.fifo"', h.executed[1])
 	end)
 end)
 
