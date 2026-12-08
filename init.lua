@@ -1,6 +1,6 @@
 -- vim: set ft=lua:
 
---- === ProximityLock ===
+--- === RangeLock ===
 ---
 --- A Hammerspoon Spoon that locks the Mac when your Bluetooth LE devices (phone, watch) go out of
 --- range. It listens to the devices' advertisements through a small scanner app, smooths the RSSI
@@ -11,18 +11,18 @@
 --- The scanner is compiled from `scan.swift` the first time it is needed, which takes a few seconds
 --- and requires the Xcode command line tools.
 ---
---- Download: https://github.com/hugoh/ProximityLock.spoon/releases/latest
+--- Download: https://github.com/hugoh/RangeLock.spoon/releases/latest
 
 local obj = {}
 obj.__index = obj
 
-obj.name = "ProximityLock"
+obj.name = "RangeLock"
 obj.version = "dev"
 obj.author = "Hugo Haas"
 obj.license = "MIT"
-obj.homepage = "https://github.com/hugoh/ProximityLock.spoon"
+obj.homepage = "https://github.com/hugoh/RangeLock.spoon"
 
---- ProximityLock.devices
+--- RangeLock.devices
 --- Variable
 --- Devices to track, as a list of text matched (case-insensitive substring) against each device's
 --- advertised name or CoreBluetooth identifier. Used until you choose devices from the menu (or with
@@ -30,29 +30,29 @@ obj.homepage = "https://github.com/hugoh/ProximityLock.spoon"
 --- `start()` opens the picker.
 obj.devices = {}
 
---- ProximityLock.lockThreshold
+--- RangeLock.lockThreshold
 --- Variable
 --- Smoothed RSSI in dBm under which a device counts as far away (default: -75).
 obj.lockThreshold = -75
 
---- ProximityLock.lockDelay
+--- RangeLock.lockDelay
 --- Variable
 --- Seconds a device's smoothed signal must stay under `lockThreshold` before it counts as away
 --- (default: 10).
 obj.lockDelay = 10
 
---- ProximityLock.missTimeout
+--- RangeLock.missTimeout
 --- Variable
 --- Seconds without any advertisement from a device before it counts as away (default: 60).
 obj.missTimeout = 60
 
---- ProximityLock.strongMissTimeout
+--- RangeLock.strongMissTimeout
 --- Variable
 --- Like missTimeout, but for a device whose last smoothed signal was at or above lockThreshold: it
 --- may just have stopped advertising while still close, so it gets longer (default: 180).
 obj.strongMissTimeout = 180
 
---- ProximityLock.lockWhen
+--- RangeLock.lockWhen
 --- Variable
 --- With several devices: "any" (default) locks as soon as one of them is away, so leaving a phone
 --- on the desk doesn't keep the Mac open after you walk off with your watch; "all" locks only when
@@ -60,48 +60,48 @@ obj.strongMissTimeout = 180
 --- with you. Either way it never unlocks.
 obj.lockWhen = "any"
 
---- ProximityLock.lockWarning
+--- RangeLock.lockWarning
 --- Variable
 --- Seconds of on-screen countdown before locking, during which Esc cancels the lock (default: 3).
 --- 0 locks immediately. Cancelling skips that lock and starts the signal assessment over, so it
 --- locks again after the usual delays if the devices really are gone.
 obj.lockWarning = 3
 
---- ProximityLock.onAway
+--- RangeLock.onAway
 --- Variable
 --- Function called to lock when the devices are judged away, after the warning (default: locks the
 --- screen).
 obj.onAway = function() hs.caffeinate.lockScreen() end
 
---- ProximityLock.showMenubar
+--- RangeLock.showMenubar
 --- Variable
 --- Show a menu bar item with an open or closed padlock, the status and the current limits, and menu
 --- entries to choose devices and turn locking off. The item is hidden while locking is off
 --- (default: true).
 obj.showMenubar = true
 
---- ProximityLock.logLevel
+--- RangeLock.logLevel
 --- Variable
 --- Log level: "info" (default) logs the decisions; "debug" also logs every sample with the
 --- smoothed value, the filter gain, and the weak/strong/silence timers.
 obj.logLevel = "info"
 
---- ProximityLock.scannerLog
+--- RangeLock.scannerLog
 --- Variable
 --- When true, the scanner app also appends timestamped heartbeats, readings and Bluetooth state
---- changes to ~/Library/Caches/ProximityLock/scanner.log (default: false). It is written by the
+--- changes to ~/Library/Caches/RangeLock/scanner.log (default: false). It is written by the
 --- scanner itself, so it shows what was sent even when the pipe to Hammerspoon stalls. Takes effect
 --- the next time the scanner starts.
 obj.scannerLog = false
 
---- ProximityLock.scannerRescan
+--- RangeLock.scannerRescan
 --- Variable
 --- When true, the scanner app restarts its Bluetooth scan by itself when a matched device has been
 --- quiet for over 10 seconds while others are still heard (default: false; experimental, it may
 --- upset the Bluetooth daemon). Takes effect the next time the scanner starts.
 obj.scannerRescan = false
 
-obj.log = hs.logger.new("ProximityLock", "info")
+obj.log = hs.logger.new("RangeLock", "info")
 
 local presence = dofile(hs.spoons.resourcePath("presence.lua"))
 dofile(hs.spoons.resourcePath("scanner.lua"))(obj, presence)
@@ -124,15 +124,15 @@ local CONFIG_KEYS = {
 	"scannerRescan",
 }
 
---- ProximityLock:configure(opts)
+--- RangeLock:configure(opts)
 --- Method
---- Sets one or more of ProximityLock's variables from a table. Call it before `start()`.
+--- Sets one or more of RangeLock's variables from a table. Call it before `start()`.
 ---
 --- Parameters:
 ---  * opts - a table with any of the variable names documented on this page as keys
 ---
 --- Returns:
----  * The ProximityLock object, for method chaining
+---  * The RangeLock object, for method chaining
 function obj:configure(opts)
 	for _, key in ipairs(CONFIG_KEYS) do
 		if opts[key] ~= nil then self[key] = opts[key] end
@@ -141,13 +141,13 @@ function obj:configure(opts)
 	return self
 end
 
---- ProximityLock:start()
+--- RangeLock:start()
 --- Method
 --- Starts the scanner and the presence checks. With no devices to track it opens the device picker
 --- first and starts once you have chosen some.
 ---
 --- Returns:
----  * The ProximityLock object, for method chaining
+---  * The RangeLock object, for method chaining
 function obj:start()
 	local devices = self:deviceList()
 	if #devices == 0 then
@@ -204,12 +204,12 @@ function obj:start()
 	return self
 end
 
---- ProximityLock:stop()
+--- RangeLock:stop()
 --- Method
 --- Stops the scanner and the presence checks.
 ---
 --- Returns:
----  * The ProximityLock object, for method chaining
+---  * The RangeLock object, for method chaining
 function obj:stop()
 	self:_endWarning()
 	if self._engine then self.log.f("Stopped %s v%s", self.name, self.version) end
@@ -226,13 +226,13 @@ function obj:stop()
 	return self
 end
 
---- ProximityLock:isRunning()
+--- RangeLock:isRunning()
 --- Method
 --- Returns:
 ---  * true while the scanner and presence checks are on
 function obj:isRunning() return self._engine ~= nil end
 
---- ProximityLock:setRunning(on)
+--- RangeLock:setRunning(on)
 --- Method
 --- Turns locking on or off, doing nothing if it is already in that state. Meant for automation, e.g.
 --- from a MacWatcher Wi-Fi hook that turns it off at home.
@@ -241,7 +241,7 @@ function obj:isRunning() return self._engine ~= nil end
 ---  * on - true to start, false to stop
 ---
 --- Returns:
----  * The ProximityLock object, for method chaining
+---  * The RangeLock object, for method chaining
 function obj:setRunning(on)
 	if on and not self:isRunning() then
 		self:start()
@@ -251,27 +251,27 @@ function obj:setRunning(on)
 	return self
 end
 
---- ProximityLock:toggle()
+--- RangeLock:toggle()
 --- Method
 --- Turns locking off if it is on, and on if it is off.
 ---
 --- Returns:
----  * The ProximityLock object, for method chaining
+---  * The RangeLock object, for method chaining
 function obj:toggle()
 	self:setRunning(not self:isRunning())
-	hs.alert.show("ProximityLock " .. (self:isRunning() and "on" or "off"))
+	hs.alert.show("RangeLock " .. (self:isRunning() and "on" or "off"))
 	return self
 end
 
---- ProximityLock:bindHotkeys(mapping)
+--- RangeLock:bindHotkeys(mapping)
 --- Method
---- Binds hotkeys for ProximityLock.
+--- Binds hotkeys for RangeLock.
 ---
 --- Parameters:
 ---  * mapping - a table with a `toggle` key mapped to a `{ {modifiers}, key }` spec
 ---
 --- Returns:
----  * The ProximityLock object, for method chaining
+---  * The RangeLock object, for method chaining
 function obj:bindHotkeys(mapping)
 	if self._hotkey then self._hotkey:delete() end
 	if mapping.toggle then
@@ -280,12 +280,12 @@ function obj:bindHotkeys(mapping)
 	return self
 end
 
---- ProximityLock:init()
+--- RangeLock:init()
 --- Method
 --- Called automatically by `hs.loadSpoon()`. Logs the loaded version.
 ---
 --- Returns:
----  * The ProximityLock object, for method chaining
+---  * The RangeLock object, for method chaining
 function obj:init()
 	self.log.f("Loaded %s v%s", self.name, self.version)
 	-- Deferred so configure() has set showMenubar by the time the item is created.

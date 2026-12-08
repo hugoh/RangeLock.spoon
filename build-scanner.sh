@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds ProximityLockScanner.app from the spoon's sources into <cache>/<hash>.
+# Builds RangeLockScanner.app from the spoon's sources into <cache>/<hash>.
 # Usage: build-scanner.sh <source dir> <cache dir> <hash>
 set -eu
 
@@ -8,11 +8,11 @@ cache=$2
 hash=$3
 staging="$cache/$hash.tmp"
 final="$cache/$hash"
-app="$staging/ProximityLockScanner.app"
+app="$staging/RangeLockScanner.app"
 
 rm -rf "$staging"
 mkdir -p "$app/Contents/MacOS"
-/usr/bin/swiftc -O "$source_dir/scan.swift" -o "$app/Contents/MacOS/ProximityLockScanner"
+/usr/bin/swiftc -O "$source_dir/scan.swift" -o "$app/Contents/MacOS/RangeLockScanner"
 cp "$source_dir/Info.plist" "$app/Contents/Info.plist"
 /usr/bin/codesign --force --sign - "$app"
 mv "$staging" "$final"

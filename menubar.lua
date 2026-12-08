@@ -1,7 +1,7 @@
 -- vim: set ft=lua:
 
 -- The menu bar item, loaded by init.lua, which documents the settings it reads. It adds
--- `_refreshMenubar` and `_removeMenubar` to the ProximityLock object. The icon is an open padlock
+-- `_refreshMenubar` and `_removeMenubar` to the RangeLock object. The icon is an open padlock
 -- while the device is near and a closed one once it is judged away; the menu is built each time it
 -- is opened, so it shows the status and limits as of that moment. While locking is off there is no
 -- item at all; the hotkey, `setRunning` or the Wi-Fi automation turn it back on.
@@ -42,7 +42,7 @@ return function(obj)
 			hs.image.imageFromName(locked and "NSLockLockedTemplate" or "NSLockUnlockedTemplate"),
 			true
 		)
-		self._menubar:setTooltip("ProximityLock: " .. STATUS_TEXT[status])
+		self._menubar:setTooltip("RangeLock: " .. STATUS_TEXT[status])
 	end
 
 	function obj:_removeMenubar()

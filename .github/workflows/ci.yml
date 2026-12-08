@@ -84,7 +84,7 @@ jobs:
       id-token: write
     uses: hugoh/spoon-tools/.github/workflows/spoon-release.yml@e36c263b1550a2d58fd95bfcdb81f72d7b6ceb3f # v2.1.13
     with:
-      spoon_name: ProximityLock
+      spoon_name: RangeLock
       tag: ${{ inputs.tag }}
       bump: ${{ inputs.bump }}
       docs_only: ${{ inputs.docs_only == true }}

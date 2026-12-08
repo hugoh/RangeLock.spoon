@@ -1,6 +1,6 @@
 // Usage:
-//   ProximityLockScanner [--log <file>] [--rescan] <pipe> <needle>...  stream matching advertisements until killed
-//   ProximityLockScanner --list <seconds> <pipe> report every device heard once, then exit
+//   RangeLockScanner [--log <file>] [--rescan] <pipe> <needle>...  stream matching advertisements until killed
+//   RangeLockScanner --list <seconds> <pipe> report every device heard once, then exit
 //
 // <pipe> may be - for standard output, to watch the signals from a terminal.
 //
@@ -52,8 +52,8 @@ func parseOptions(_ arguments: [String]) -> Options? {
 
 func requireOptions(_ arguments: [String]) -> Options {
     guard let options = parseOptions(arguments) else {
-        let usage = "usage: ProximityLockScanner [--log <file>] [--rescan] <pipe|-> <needle>...\n"
-            + "       ProximityLockScanner --list <seconds> <pipe|->\n"
+        let usage = "usage: RangeLockScanner [--log <file>] [--rescan] <pipe|-> <needle>...\n"
+            + "       RangeLockScanner --list <seconds> <pipe|->\n"
         FileHandle.standardError.write(Data(usage.utf8))
         exit(2)
     }
