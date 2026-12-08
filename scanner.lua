@@ -10,7 +10,7 @@
 -- responsible for itself; it reports back through a named pipe.
 
 return function(obj, presence)
-	local BUNDLE_ID = "net.larve.ProximityLockScanner"
+	local BUNDLE_ID = "net.larve.RangeLockScanner"
 	local RESTART_DELAY = 5
 	-- A phone that is fine leaves gaps of up to about 18 s between readings, so restarting any earlier
 	-- would often restart a working scanner.
@@ -55,7 +55,7 @@ return function(obj, presence)
 		if self._pending then self._pending[timer] = nil end
 	end
 
-	local function cacheDir() return os.getenv("HOME") .. "/Library/Caches/ProximityLock" end
+	local function cacheDir() return os.getenv("HOME") .. "/Library/Caches/RangeLock" end
 
 	local function scannerLogPath(self) return self._scannerLogPath or cacheDir() .. "/scanner.log" end
 
@@ -88,7 +88,7 @@ return function(obj, presence)
 	-- if needed (a few seconds, once per version of the sources), or with nil if the build failed.
 	function obj:_ensureScannerApp(callback)
 		local hash = sourceHash(self)
-		local app = ("%s/%s/ProximityLockScanner.app"):format(cacheDir(), hash)
+		local app = ("%s/%s/RangeLockScanner.app"):format(cacheDir(), hash)
 		if hs.fs.attributes(app) then return callback(app) end
 
 		self._buildWaiters = self._buildWaiters or {}
@@ -96,7 +96,7 @@ return function(obj, presence)
 		if #self._buildWaiters > 1 then return end
 
 		self.log.i("Building the Bluetooth scanner (first run, takes a few seconds)")
-		self:_notify("ProximityLock: building the Bluetooth scanner…", 4)
+		self:_notify("RangeLock: building the Bluetooth scanner…", 4)
 		hs.fs.mkdir(cacheDir())
 		self._buildTask = hs.task
 			.new("/bin/sh", function(exitCode, _, stderr)
@@ -107,7 +107,7 @@ return function(obj, presence)
 				else
 					self.log.ef("Building the scanner failed (%s): %s", tostring(exitCode), tostring(stderr))
 					self:_notify(
-						"ProximityLock: could not build the scanner. Install the Xcode command line tools (xcode-select --install) and turn it on again.",
+						"RangeLock: could not build the scanner. Install the Xcode command line tools (xcode-select --install) and turn it on again.",
 						8
 					)
 				end
@@ -125,7 +125,7 @@ return function(obj, presence)
 
 	-- A fresh named pipe for the scanner to write to, replacing any left by a crashed run.
 	function obj:_newFifo(suffix)
-		local fifo = hs.fs.temporaryDirectory() .. "/proximitylock" .. (suffix or "") .. ".fifo"
+		local fifo = hs.fs.temporaryDirectory() .. "/rangelock" .. (suffix or "") .. ".fifo"
 		hs.execute(("/bin/rm -f %q && /usr/bin/mkfifo %q"):format(fifo, fifo))
 		return fifo
 	end

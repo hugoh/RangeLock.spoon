@@ -5,10 +5,10 @@
 -- (`pickerChoices`, `toggleDevice`); this file is the hs.chooser wiring around it.
 
 return function(obj, presence)
-	local SETTINGS_KEY = "ProximityLock.devices"
+	local SETTINGS_KEY = "RangeLock.devices"
 	local SCAN_SECONDS = 6
 
-	--- ProximityLock:deviceList()
+	--- RangeLock:deviceList()
 	--- Method
 	--- The devices being tracked: whatever was last saved from the menu or `chooseDevices`, or else
 	--- the `devices` variable.
@@ -38,7 +38,7 @@ return function(obj, presence)
 		end
 	end
 
-	--- ProximityLock:chooseDevices([onClose])
+	--- RangeLock:chooseDevices([onClose])
 	--- Method
 	--- Listens for a few seconds, then shows the named devices in range. Selecting one adds it to the
 	--- tracked devices, or removes it if it is already tracked (✓); the list stays open for more
@@ -48,7 +48,7 @@ return function(obj, presence)
 	---  * onClose - an optional function called once the picker has closed
 	---
 	--- Returns:
-	---  * The ProximityLock object, for method chaining
+	---  * The RangeLock object, for method chaining
 	function obj:chooseDevices(onClose)
 		if self._chooser then return self end
 		local tracked, nearby, changed, closed = self:deviceList(), {}, false, false

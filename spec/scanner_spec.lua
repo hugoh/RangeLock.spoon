@@ -186,12 +186,12 @@ describe("_ensureScannerApp", function()
 		assert.is_true(build.started)
 		assert.are.equal(sourceDir .. "/build-scanner.sh", build.args[1])
 		assert.are.equal(sourceDir, build.args[2])
-		assert.are.equal(os.getenv("HOME") .. "/Library/Caches/ProximityLock", build.args[3])
+		assert.are.equal(os.getenv("HOME") .. "/Library/Caches/RangeLock", build.args[3])
 		assert.is_nil(result)
 
 		build.callback(0, "", "")
 
-		assert.are.equal(("%s/%s/ProximityLockScanner.app"):format(build.args[3], build.args[4]), result)
+		assert.are.equal(("%s/%s/RangeLockScanner.app"):format(build.args[3], build.args[4]), result)
 	end)
 
 	it("builds once for callers that arrive during a build, and answers them all", function()
@@ -261,12 +261,9 @@ describe("_newFifo", function()
 	before_each(setup)
 
 	it("recreates the pipe, with a suffix for the listing pipe", function()
-		assert.are.equal("/tmp/t/proximitylock.fifo", obj:_newFifo())
-		assert.are.equal("/tmp/t/proximitylock-list.fifo", obj:_newFifo("-list"))
-		assert.are.equal(
-			'/bin/rm -f "/tmp/t/proximitylock.fifo" && /usr/bin/mkfifo "/tmp/t/proximitylock.fifo"',
-			h.executed[1]
-		)
+		assert.are.equal("/tmp/t/rangelock.fifo", obj:_newFifo())
+		assert.are.equal("/tmp/t/rangelock-list.fifo", obj:_newFifo("-list"))
+		assert.are.equal('/bin/rm -f "/tmp/t/rangelock.fifo" && /usr/bin/mkfifo "/tmp/t/rangelock.fifo"', h.executed[1])
 	end)
 end)
 
@@ -281,10 +278,10 @@ describe("_startScanner", function()
 
 		local reader = tasksRunning("/bin/cat")[1]
 		local launch = tasksRunning("/usr/bin/open")[1]
-		assert.are.same({ "/tmp/t/proximitylock.fifo" }, reader.args)
+		assert.are.same({ "/tmp/t/rangelock.fifo" }, reader.args)
 		assert.are.equal("-n", launch.args[1])
 		assert.are.equal("--args", launch.args[3])
-		assert.are.equal("/tmp/t/proximitylock.fifo", launch.args[4])
+		assert.are.equal("/tmp/t/rangelock.fifo", launch.args[4])
 		assert.are.equal("phone", launch.args[5])
 		assert.are.equal(reader, obj._scanner)
 	end)
@@ -322,7 +319,7 @@ describe("_startScanner", function()
 
 		local args = tasksRunning("/usr/bin/open")[1].args
 		assert.are.equal("--rescan", args[4])
-		assert.are.equal("/tmp/t/proximitylock.fifo", args[5])
+		assert.are.equal("/tmp/t/rangelock.fifo", args[5])
 	end)
 
 	it("makes the scanner log private before the scanner writes to it", function()
@@ -332,7 +329,7 @@ describe("_startScanner", function()
 
 		obj:_startScanner()
 
-		local path = os.getenv("HOME") .. "/Library/Caches/ProximityLock/scanner.log"
+		local path = os.getenv("HOME") .. "/Library/Caches/RangeLock/scanner.log"
 		assert.is_true(executed(('/usr/bin/touch "%s" && /bin/chmod 600 "%s"'):format(path, path)))
 	end)
 
@@ -356,8 +353,8 @@ describe("_startScanner", function()
 
 		local args = tasksRunning("/usr/bin/open")[1].args
 		assert.are.equal("--log", args[4])
-		assert.are.equal(os.getenv("HOME") .. "/Library/Caches/ProximityLock/scanner.log", args[5])
-		assert.are.equal("/tmp/t/proximitylock.fifo", args[6])
+		assert.are.equal(os.getenv("HOME") .. "/Library/Caches/RangeLock/scanner.log", args[5])
+		assert.are.equal("/tmp/t/rangelock.fifo", args[6])
 		assert.are.equal("phone", args[7])
 	end)
 
@@ -876,7 +873,7 @@ describe("_scanNearby", function()
 		local launch = tasksRunning("/usr/bin/open")[1]
 		finishListing("R\tID-1\t-80\tTV\nR\tID-9\t-50\tWatch\n")
 
-		assert.are.same({ "-n", launch.args[2], "--args", "--list", "6", "/tmp/t/proximitylock-list.fifo" }, {
+		assert.are.same({ "-n", launch.args[2], "--args", "--list", "6", "/tmp/t/rangelock-list.fifo" }, {
 			launch.args[1],
 			launch.args[2],
 			launch.args[3],

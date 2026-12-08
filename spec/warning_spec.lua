@@ -107,9 +107,9 @@ describe("lock warning", function()
 
 		tick(2)
 
-		assert.are.equal("ProximityLock: locking in 3… (Esc to cancel)", h.notices[1])
-		assert.are.equal("ProximityLock: locking in 2… (Esc to cancel)", h.notices[2])
-		assert.are.equal("ProximityLock: locking in 1… (Esc to cancel)", h.notices[3])
+		assert.are.equal("RangeLock: locking in 3… (Esc to cancel)", h.notices[1])
+		assert.are.equal("RangeLock: locking in 2… (Esc to cancel)", h.notices[2])
+		assert.are.equal("RangeLock: locking in 1… (Esc to cancel)", h.notices[3])
 	end)
 
 	it("shows the countdown on a red background", function()
@@ -264,7 +264,7 @@ describe("lock warning", function()
 		tick(3)
 
 		assert.are.equal(1, h.locks)
-		assert.are.equal("ProximityLock: locking in 3… (Esc to cancel)", h.notices[1])
+		assert.are.equal("RangeLock: locking in 3… (Esc to cancel)", h.notices[1])
 	end)
 end)
 

@@ -31,12 +31,12 @@ description = "Generate docs/docs.json and docs/index.html from docstrings"
 depends = ["docs"]
 run = """
 rm -rf dist
-mkdir -p dist/ProximityLock.spoon
-cp *.lua build-scanner.sh scan.swift Info.plist LICENSE README.md docs/docs.json dist/ProximityLock.spoon/
-(cd dist && zip -r ../ProximityLock.spoon.zip ProximityLock.spoon)
+mkdir -p dist/RangeLock.spoon
+cp *.lua build-scanner.sh scan.swift Info.plist LICENSE README.md docs/docs.json dist/RangeLock.spoon/
+(cd dist && zip -r ../RangeLock.spoon.zip RangeLock.spoon)
 rm -rf dist
 """
-description = "Build ProximityLock.spoon.zip (Lua sources, scanner sources and docs.json)"
+description = "Build RangeLock.spoon.zip (Lua sources, scanner sources and docs.json)"
 
 [tasks.deps]
 description = "Install the pinned hs_mock into the project-local .rocks tree"
@@ -51,7 +51,7 @@ eval "set -- $usage_needle"
 cache=$(mktemp -d)
 trap 'rm -rf "$cache"' EXIT
 sh build-scanner.sh "$PWD" "$cache" dev
-"$cache/dev/ProximityLockScanner.app/Contents/MacOS/ProximityLockScanner" - "$@"
+"$cache/dev/RangeLockScanner.app/Contents/MacOS/RangeLockScanner" - "$@"
 """
 description = "Build the scanner and stream matching advertisements to the terminal"
 

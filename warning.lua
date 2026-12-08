@@ -25,7 +25,7 @@ return function(obj)
 		if warning.notice then hs.alert.closeSpecific(warning.notice) end
 	end
 
-	--- ProximityLock:cancelLock()
+	--- RangeLock:cancelLock()
 	--- Method
 	--- Cancels the lock that is counting down, if any, and starts the signal assessment over. Esc does
 	--- this during the countdown; this is for binding your own key.
@@ -66,7 +66,7 @@ return function(obj)
 		local function show()
 			if warning.notice then hs.alert.closeSpecific(warning.notice) end
 			warning.notice = self:_notify(
-				("ProximityLock: locking in %d… (Esc to cancel)"):format(math.ceil(remaining)),
+				("RangeLock: locking in %d… (Esc to cancel)"):format(math.ceil(remaining)),
 				remaining + 1,
 				WARNING_STYLE
 			)
