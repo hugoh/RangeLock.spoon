@@ -1,7 +1,8 @@
 -- vim: set ft=lua:
 
 -- Running the Bluetooth scanner, loaded by init.lua. It adds the `_ensureScannerApp`, `_startScanner`,
--- `_restartScanner`, `_restartStalledScanner`, `_stopScanner` and `_scanNearby` methods.
+-- `_restartScanner`, `_restartStalledScanner`, `_stopScanner`, `_followScreenLock` and `_scanNearby`
+-- methods.
 --
 -- The scanner is a tiny Swift app (`scan.swift`) compiled on first use rather than shipped as a
 -- binary, so a release needs no macOS build and a locally built app is never quarantined. It has to
@@ -23,6 +24,8 @@ return function(obj, presence)
 	local WAKE_DEDUPE = 5
 
 	local NOTE_STYLE = { textSize = 14, radius = 6, strokeWidth = 1 }
+
+	local function screenIsLocked() return (hs.caffeinate.sessionProperties() or {}).CGSSessionScreenIsLocked == true end
 
 	-- A small, brief on-screen note, e.g. for build and scan progress. `style` overrides parts of the
 	-- default look (see hs.alert.defaultStyle). Returns the alert's id, for closing it early.
@@ -173,7 +176,7 @@ return function(obj, presence)
 	end
 
 	function obj:_onScannerOutput(chunk)
-		if not self._engine then return end
+		if not self._engine or self._screenPaused then return end
 		local lines, rest = presence.splitLines((self._buffer or "") .. chunk)
 		self._buffer = rest
 		local now = hs.timer.secondsSinceEpoch()
@@ -209,12 +212,14 @@ return function(obj, presence)
 		self:_ensureScannerApp(function(app)
 			-- Several starts can wait for the same build; only one scanner may run, and a listing
 			-- starts it again when it ends.
-			if not self._engine or self._scanner or self._listing or self._starting then return end
+			if not self._engine or self._scanner or self._listing or self._starting or self._screenPaused then
+				return
+			end
 			if not app then return self:stop() end
 			self._starting = true
 			self:_stopScanner(function()
 				self._starting = nil
-				if not self._engine or self._scanner or self._listing then return end
+				if not self._engine or self._scanner or self._listing or self._screenPaused then return end
 				local fifo = self:_newFifo()
 				self._scanner = hs.task.new("/bin/cat", function(exitCode)
 					self._scanner = nil
@@ -277,6 +282,7 @@ return function(obj, presence)
 	-- ticker can run before the wake event arrives) is not worth acting on, so start over. The wake
 	-- event and the gap seen by `_tick` both land here; the second is ignored.
 	function obj:_onWake()
+		if self._screenPaused then return end
 		local now = hs.timer.secondsSinceEpoch()
 		if self._wokeAt and now - self._wokeAt < WAKE_DEDUPE then return end
 		self._wokeAt = now
@@ -285,10 +291,32 @@ return function(obj, presence)
 		self:_restartScanner()
 	end
 
+	-- The spoon never unlocks, so nothing heard while the screen is locked can matter: the scanner is
+	-- stopped until it is unlocked, then everything starts over as after sleep. Polled on every tick
+	-- rather than watched for, so a missed unlock notification cannot leave the scanner stopped.
+	-- Returns true while the scanner is paused.
+	function obj:_followScreenLock(now)
+		local locked = screenIsLocked()
+		if locked and not self._screenPaused then
+			self._screenPaused = true
+			self.log.i("Screen locked; scanner paused")
+			self:_endWarning()
+			self:_pauseScanner()
+		elseif not locked and self._screenPaused then
+			self._screenPaused = nil
+			self.log.i("Screen unlocked; restarting scanner")
+			self._engine:rearm(now)
+			self._wokeAt = now
+			self:_restartScanner()
+		end
+		return self._screenPaused == true
+	end
+
 	-- One step of the once-a-second ticker. A gap far longer than a second means the Mac slept.
 	function obj:_tick(now)
 		local last = self._lastTick
 		self._lastTick = now
+		if self:_followScreenLock(now) then return end
 		if last and now - last > SUSPEND_GAP then return self:_onWake() end
 		self._engine:tick(now)
 		self:_restartStalledScanner(now)
