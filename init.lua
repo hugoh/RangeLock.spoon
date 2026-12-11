@@ -184,7 +184,7 @@ function obj:start()
 			if event == hs.caffeinate.watcher.systemDidWake and self._engine then self:_onWake() end
 		end)
 		:start()
-	self:_startScanner()
+	if not self:_followScreenLock(hs.timer.secondsSinceEpoch()) then self:_startScanner() end
 	self:_refreshMenubar()
 
 	local labels = {}
@@ -222,6 +222,7 @@ function obj:stop()
 	end
 	self:_stopScanner(function() end)
 	self._ticker, self._wakeWatcher, self._restart, self._scanner, self._engine = nil, nil, nil, nil, nil
+	self._screenPaused = nil
 	if self._menubar then self:_refreshMenubar() end
 	return self
 end

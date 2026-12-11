@@ -85,6 +85,7 @@ local function setup()
 			show = function(message, style) table.insert(h.alerts, { message = message, style = style }) end,
 		},
 		screen = { mainScreen = function() end },
+		caffeinate = { sessionProperties = function() return { CGSSessionScreenIsLocked = h.locked } end },
 	}
 	obj = {
 		log = {
@@ -96,6 +97,7 @@ local function setup()
 		},
 		isRunning = function(self) return self._engine ~= nil end,
 		stop = function() h.stopped = true end,
+		_endWarning = function() h.warningsEnded = (h.warningsEnded or 0) + 1 end,
 	}
 	attach(obj, presence)
 end
@@ -1020,5 +1022,80 @@ describe("wake from sleep", function()
 		assert.are.equal("present", obj._engine.state)
 		assert.are.equal("searching", obj._engine:status())
 		assert.are.equal(1, h.restarted)
+	end)
+end)
+
+describe("screen lock", function()
+	before_each(function()
+		setup()
+		startEngine()
+		obj._refreshMenubar = function() end
+		h.appExists = true
+	end)
+
+	local function scanners() return #tasksRunning("/usr/bin/open") end
+
+	it("stops the scanner and any countdown when the screen locks", function()
+		obj:_startScanner()
+		local scanner = obj._scanner
+		assert.is_not_nil(scanner)
+
+		h.locked = true
+		obj:_tick(101)
+
+		assert.is_true(scanner.terminated)
+		assert.is_nil(obj._scanner)
+		assert.are.equal(1, h.warningsEnded)
+		assert.is_true(logged("Screen locked; scanner paused"))
+	end)
+
+	it("neither assesses, restarts a stalled scanner nor wakes while locked", function()
+		obj:_startScanner()
+		h.locked = true
+		obj:_tick(101)
+		local started = scanners()
+
+		obj:_tick(200)
+		obj:_tick(5000)
+		obj:_onWake()
+		obj:_onScannerOutput("R\tAAAA\t-60\tphone\n")
+
+		assert.are.equal(started, scanners())
+		assert.is_nil(obj._scanner)
+		assert.are.equal("searching", obj._engine:status())
+	end)
+
+	it("starts over once the screen is unlocked", function()
+		obj:_startScanner()
+		obj._engine.devices[1].engine:feed(100, -90)
+		h.locked = true
+		obj:_tick(101)
+		local started = scanners()
+
+		h.locked = false
+		h.now = 500
+		obj:_tick(500)
+		obj:_onWake()
+
+		assert.are.equal(started + 1, scanners())
+		assert.is_not_nil(obj._scanner)
+		assert.are.equal("present", obj._engine.state)
+		assert.is_nil(obj._engine.devices[1].engine.weakSince)
+		assert.is_true(logged("Screen unlocked; restarting scanner"))
+		-- The silence while locked does not count as a stall.
+		obj:_tick(501)
+		assert.are.equal(started + 1, scanners())
+	end)
+
+	it("does not start a scanner whose build finishes while the screen is locked", function()
+		h.appExists = false
+		obj:_startScanner()
+		h.locked = true
+		obj:_tick(101)
+
+		tasksRunning("/bin/sh")[1].callback(0, "", "")
+
+		assert.are.equal(0, scanners())
+		assert.is_nil(obj._scanner)
 	end)
 end)
